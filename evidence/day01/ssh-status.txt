@@ -1,0 +1,21 @@
+● ssh.service - OpenBSD Secure Shell server
+     Loaded: loaded (/usr/lib/systemd/system/ssh.service; disabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-01 12:39:00 UTC; 29min ago
+ Invocation: 7b3638acc56540fcb3e5cc0c82d34c06
+TriggeredBy: ● ssh.socket
+       Docs: man:sshd(8)
+             man:sshd_config(5)
+   Main PID: 1089 (sshd)
+      Tasks: 1 (limit: 1882)
+     Memory: 6.7M (peak: 8.5M)
+        CPU: 108ms
+     CGroup: /system.slice/ssh.service
+             └─1089 "sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
+
+Dec 01 12:38:59 app-01 systemd[1]: Starting ssh.service - OpenBSD Secure Shell server...
+Dec 01 12:39:00 app-01 sshd[1089]: Server listening on 0.0.0.0 port 22.
+Dec 01 12:39:00 app-01 systemd[1]: Started ssh.service - OpenBSD Secure Shell server.
+Dec 01 12:39:00 app-01 sshd[1089]: Server listening on :: port 22.
+Dec 01 12:52:25 app-01 sshd[1089]: Timeout before authentication for connection from 10.0.2.2 to 10.0.2.15, pid = 1604
+Dec 01 12:57:52 app-01 sshd-session[1623]: Accepted password for mintaka from 10.0.2.2 port 57326 ssh2
+Dec 01 12:57:52 app-01 sshd-session[1623]: pam_unix(sshd:session): session opened for user mintaka(uid=1000) by mintaka(uid=0)
