@@ -1,0 +1,5 @@
+Dec 02 09:39:59 app-01 sshd-session[3624]: Accepted password for mintaka from 10.0.2.2 port 60197 ssh2
+Dec 02 09:39:59 app-01 sshd-session[3624]: pam_unix(sshd:session): session opened for user mintaka(uid=1000) by mintaka(uid=0)
+Dec 02 09:39:59 app-01 sshd-session[3624]: pam_unix(sshd:session): session closed for user mintaka
+Dec 02 09:40:19 app-01 sshd-session[3736]: Accepted publickey for mintaka from 10.0.2.2 port 60198 ssh2: ED25519 SHA256:UcGpsMHtaaJYRXiMYr+nlcyPhfXwGdMYIPh9YL+5Xjc
+Dec 02 09:40:19 app-01 sshd-session[3736]: pam_unix(sshd:session): session opened for user mintaka(uid=1000) by mintaka(uid=0)

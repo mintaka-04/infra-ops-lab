@@ -1,0 +1,12 @@
+$ id labuser
+uid=1001(labuser) gid=1002(labuser) groups=1002(labuser),1001(ops-lab)
+
+$ getent group ops-lab
+ops-lab:x:1001:labuser
+
+$ getent passwd labuser
+labuser:x:1001:1002::/home/labuser:/bin/bash
+
+$ ls -ld /home/labuser
+drwxr-x--- 2 labuser labuser 4096 Dec  2 07:18 /home/labuser
+

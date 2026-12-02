@@ -1,0 +1,61 @@
+$ sudo ss -tulpn
+Netid State  Recv-Q Send-Q    Local Address:Port Peer Address:PortProcess                                                 
+udp   UNCONN 0      0            127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=2632,fd=19))             
+udp   UNCONN 0      0         127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=2632,fd=17))             
+udp   UNCONN 0      0      10.0.2.15%enp0s3:68        0.0.0.0:*    users:(("systemd-network",pid=2612,fd=35))             
+udp   UNCONN 0      0             127.0.0.1:323       0.0.0.0:*    users:(("chronyd",pid=1097,fd=4))                      
+udp   UNCONN 0      0                 [::1]:323          [::]:*    users:(("chronyd",pid=1097,fd=5))                      
+tcp   LISTEN 0      4096            0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=1277,fd=3),("systemd",pid=1,fd=194))
+tcp   LISTEN 0      4096         127.0.0.54:53        0.0.0.0:*    users:(("systemd-resolve",pid=2632,fd=20))             
+tcp   LISTEN 0      4096      127.0.0.53%lo:53        0.0.0.0:*    users:(("systemd-resolve",pid=2632,fd=18))             
+tcp   LISTEN 0      4096               [::]:22           [::]:*    users:(("sshd",pid=1277,fd=4),("systemd",pid=1,fd=213))
+
+$ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s3           UP             10.0.2.15/24 metric 100 fd17:625c:f037:2:a00:27ff:fe8c:c982/64 fe80::a00:27ff:fe8c:c982/64 
+
+$ ip route
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15 metric 100 
+10.0.2.2 dev enp0s3 proto dhcp scope link src 10.0.2.15 metric 100 
+192.168.219.1 via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 
+
+$ resolvectl status
+Global
+         Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+  resolv.conf mode: stub
+
+Link 2 (enp0s3)
+    Current Scopes: DNS
+         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+Current DNS Server: 192.168.219.1
+       DNS Servers: 192.168.219.1 fd17:625c:f037:2::3
+     Default Route: yes
+
+$ ping -c 3 10.0.2.2
+PING 10.0.2.2 (10.0.2.2) 56(84) bytes of data.
+64 bytes from 10.0.2.2: icmp_seq=1 ttl=64 time=1.03 ms
+64 bytes from 10.0.2.2: icmp_seq=2 ttl=64 time=0.964 ms
+64 bytes from 10.0.2.2: icmp_seq=3 ttl=64 time=1.38 ms
+
+--- 10.0.2.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2001ms
+rtt min/avg/max/mdev = 0.964/1.124/1.376/0.180 ms
+
+$ ping -c 3 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=110 time=58.6 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=110 time=59.8 ms
+64 bytes from 8.8.8.8: icmp_seq=3 ttl=110 time=58.3 ms
+
+--- 8.8.8.8 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2002ms
+rtt min/avg/max/mdev = 58.281/58.882/59.775/0.643 ms
+
+$ ping -c 3 ubuntu.com
+PING ubuntu.com (185.125.190.21) 56(84) bytes of data.
+
+--- ubuntu.com ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2027ms
+
+

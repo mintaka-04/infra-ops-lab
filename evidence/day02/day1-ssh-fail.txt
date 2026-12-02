@@ -1,0 +1,3 @@
+Dec 01 12:52:25 app-01 sshd[1089]: Timeout before authentication for connection from 10.0.2.2 to 10.0.2.15, pid = 1604
+Dec 01 12:57:52 app-01 sshd-session[1623]: Accepted password for mintaka from 10.0.2.2 port 57326 ssh2
+Dec 01 12:57:52 app-01 sshd-session[1623]: pam_unix(sshd:session): session opened for user mintaka(uid=1000) by mintaka(uid=0)
