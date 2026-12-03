@@ -1,0 +1,44 @@
+warning: logrotate in debug mode does nothing except printing debug messages!  Consider using verbose mode (-v) instead if this is not what you want.
+
+reading config file /etc/logrotate.d/nginx
+Reading state from file: /var/lib/logrotate/status
+Allocating hash table for state file, size 64 entries
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+Creating new state
+
+Handling 1 logs
+
+rotating pattern: /var/log/nginx/*.log after 1 days empty log files are not rotated, (14 rotations), old logs are removed
+considering log /var/log/nginx/access.log
+  Now: 2026-12-03 10:38
+  Last rotated at 2026-12-03 07:00
+  log does not need rotating (log has been rotated at 2026-12-03 07:00, which is less than a day ago)
+considering log /var/log/nginx/error.log
+  Now: 2026-12-03 10:38
+  Last rotated at 2026-12-03 07:00
+  log does not need rotating (log has been rotated at 2026-12-03 07:00, which is less than a day ago)
+not running prerotate script, since no logs will be rotated
+not running postrotate script, since no logs were rotated

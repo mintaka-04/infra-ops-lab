@@ -1,0 +1,2 @@
+2026/12/03 09:25:43 [emerg] 4729#4729: unexpected "}" in /etc/nginx/conf.d/broken.conf:1
+nginx: configuration file /etc/nginx/nginx.conf test failed

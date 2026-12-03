@@ -201,3 +201,114 @@ A: 비밀번호보다 키가 더 복잡하고 길기 때문. 또한 암호화 ss
 **Q:sshd 설정을 고쳤는데 반영이 안 되면 무엇부터 확인하나요?**
 A: 해당 설정보다 더 앞에 같은 설정이 다른 값으로 되어있지 않은지 체크한다.
 -> 첨삭 : 1) `sudo sshd -t`로 문법 오류 확인 → 2) reload 했는지 확인 → 3) `sudo sshd -T`로 실제 적용 값 확인 → 4) 내가 쓴 값과 다르면, 앞 순서 파일(`sshd_config.d/` 안의 더 작은 번호)에 같은 설정이 있는지 확인. 처음 나온 값이 이긴다.
+
+
+
+
+# Day 3 개념 (2026-12-03)
+
+## headless 실행
+- 화면없이 실행한다는 뜻. 
+
+
+## apt install 전에 update 를 해야하는 이유
+- apt가 설치할 때 VM 안에 적어둔 패키지 목록을 보고 받아옴
+- 이 때 해당 목록이 오래되었을 경우 옛날 버전 주소가 적혀있을 수 있음.
+
+
+## nginx?
+엔진엑스.
+웹 서버 소프트웨어 ( 정적 파일 제공 )
+
+## Windows의 8080포트
+원래는 비어있다.
+웹브라우저로 응답 받아오는건 내가 다른 서버에 요청해서 받아오는 것.
+하지만 다른 서버가 내 노트북에 웹요청을 하면 내 노트북엔 웹 서버가 없으므로 응답 X.
+
+
+## ps로 프로세스 목록을 -f 자세히 봤을때
+첫번째칸은 해당 프로세스를 실행한 사용자.
+두번째칸은 PID. 즉, 프로세스의 번호
+세번째 칸은 PPID. 즉, 부모 프로세스의 번호.
+
+
+## nginx 설명 파일 (systemctl cat nginx)
+- PIDFile = master의 PID를 기록. systemd가 해당 파일을 확인하고 뭐가 master인지 확인
+- ExecStartPre = 켜기 전 실행
+- ExecStart = 시작할때 실행
+- ExecReload = reload 할때 실행
+각각 systemd에 의해 nginx가 각 동작을 할 때 systemd가 하는 명령.
+공통적으로 /usr/sbin/nginx -g 'daemon on; master_process on;' 가 있는데,
+  - nginx의 파일위치
+  - -g옵션 : global로 설정파일말고 명령줄에서 설정을 추가로 지정한다는 의미 (설정파일에 반대로 적었을때 에러로 알려준다...)
+  - daemon on 은 백그라운드로 실행해라
+  - master_process on 은 master+worker 구조로 실행해라.
+그리고 차이점은
+  - ExecStartPre에 -t : 실행하지 말고 설정파일만 검사할 것.
+  - ExecStartPre에 -q : 문제 없으면 조용히, 문제 있으면 에러만 출력
+  - ExecReload의 -s reload : -s 옵션은 이미 돌고있는 master한테 신호(signal)을 보내라는 것. 뭐라고 보내냐면, reload(설정 다시 읽고 적용해라)
+
+
+## 프로그램이 출력을 내보내는 두 통로
+- 1번 stdout (표준출력)
+- 2번 stderr (표준에러)
+데이터와 에러가 섞이지 않게 하기 위함.
+그래서 stderr을 기록하고 싶으면
+`2>&1`
+-2번 통로를 1번 통로로 보내라
+- &는 1이 파일이름이 아니라 통로 번호라는 표시
+
+## nginx의 로그
+- /var/log/nginx/access.log
+- /var/log/nginx/error.log : 404는 정상응답이라 여기에 찍히지 않음
+- journal (journalctl -u nginx) : systemd가 본 서비스 상태 변화
+
+- nginx access.log의 기본 로그 형식
+10.0.2.2 - - [03/Dec/2026:09:37:32 +0000] "GET /not-found HTTP/1.1" 404 197 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  - 처음부터 요청한 IP(NAT Gateway 주소), 거의안쓰는옛날필드, http 인증한 사용자이름(없어서 -), 시간, 요청내용(방식=GET, 경로=/not-found, 프로토콜=HTTP/1.1), 상태코드, 응답크기, 어떤페이지에서 링크타고 왔는지(주소창에 직접쳐서 "-"), 요청한 프로그램.
+
+- 304 상태코드 = Not Modified. 가지고있는걸로 처리 가능. 즉, 본문 안보냄.
+
+- journalctl 형식
+Dec 03 06:51:24 app-01 systemd[1]: Starting nginx.service - A high performance web server and a reverse proxy server...
+  - 언제, 어떤서버, 누가[PID], 무슨내용
+  - 즉, PID 1번인 systemd가 남긴 기록. 
+  - restart의 경우 순서가
+    1. Stopping(끄는중) -> 2. Deactivated successfully (성공적으로 비활성화됨) -> 3. Stopped(꺼짐 완료) -> 4. Starting(켜는 중) -> 5. Started (켜짐 완료)
+
+## nginx의 mater, worker
+- master(root) : 설정 읽고, 80 포트 열고, worker 관리.
+- worker(www-data) : 실제 요청 처리함.
+
+## 로그 로테이션
+로그 파일이 끝없이 커지지 않게 주기적으로 파일을 바꿔 끼워주는 프로그램 = logrotate : 하루 한번 logrotate 프로그램이 자동 실행 됨.
+관련 설정파일 경로 : /etc/logrotate.d/nginx
+  - daily = 마지막 로테이션 후 하루가 지났으면 돌림.
+  - rotate 14 = 14개까지만 보관하고 더 오래된건 삭제
+  - compress = 14개 보관하는 것 중 옛날 파일은 gzip으로 압축
+  - delaycompress = 바로 직전에 쓰던건 압축 안함
+  - missingok = 로그 파일이 없어도 에러내지말것
+  - notifempty = 로그 파일 내용 없으면 그냥 넘어갈것
+  - sharedscripts = prerotate와 postrotate 스크립트를 시작전에, 다 끝나고 딱 한번씩만 실행하기 (각 파일마다 하지 말고)
+  - create 0640 www-data adm = 0640 권한, www-data 사용자, adm 그룹으로 새 로그파일 생성
+
+
+## 스스로 답해 볼 질문 (Day 3)
+**Q: restart와 reload의 차이를 PID로 설명하면?**
+A: 
+nginx의 경우 restart는 master와 worker 전부가 종료되었다가 새로 시작되는거고 reload는 새 worker들이 먼저 뜨고, 기존 worker들은 하던 일을 마무리하고 종료됨. 따라서 reload의 경우 서비스 중단 없이 설정 적용 가능.
+또한 restart의 경우 master와 worker 모두 PID가 변경되지만 reload는 master의 PID는 유지되고 worker들의 PID만 변경됨.
+
+**Q: enable만 하고 start를 안 하면 어떻게 되나요?**
+A: enable은 부팅시 자동으로 시작하겠다고 등록하는 것이라 지금은 실행되지 않고 다음 재부팅 했을때부터 자동으로 켜진다. 
+지금 바로 켜기 위해서는 start를 따로 하거나 enable --now를 써야함.
+또 반대로 start만 하고 enable 하지 않으면 현재는 괜찮지만 서버 재부팅 후에는 자동 시작 되지 않아 켜지지 않는다.
+
+**Q: 로그가 디스크를 가득 채우지 않게 막는 장치는?**
+A: 로그 로테이팅. 하루마다 시스템에서 자동으로 돌아가기 때문.
+-> 첨삭 : logrotate. 로그를 주기적으로(nginx는 daily) 새 파일로 바꾸고, 지난 로그는 압축(compress)하고, 정해진 개수(rotate 14)를 넘으면 삭제한다. 그래서 로그가 차지하는 용량에 상한이 생긴다.
+
+**Q: 404와 502는 각각 누구의 문제일 가능성이 큰가요?**
+A: 
+404는 요청한 경로에 해당하는게 없다는 응답이기 때문에 요청이 주소를 잘못 요청했거나, 아니면 원래 있어야 할 파일이 없는 문제.
+502는 nginx가 백엔드에 요청을 줬는데 응답이 없거나 틀린 응답이라는 뜻이기 때문에 백엔드 쪽 문제일 가능성이 크다.

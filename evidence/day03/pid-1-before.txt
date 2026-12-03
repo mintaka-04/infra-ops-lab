@@ -1,0 +1,3 @@
+3432 nginx: master process /usr/sbin/nginx -g daemon on; master_process on;
+3433 nginx: worker process
+3434 nginx: worker process
