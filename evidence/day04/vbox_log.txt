@@ -1,0 +1,46 @@
+부팅 기다리는 중...........................................
+2분이 지나도 SSH가 안 열려요. 포트포워딩 설정을 확인하세요.
+계속하려면 아무 키나 누르십시오 . . .
+
+
+
+00:00:02.350009 VD#0: Cancelling all active requests
+00:00:02.354115 VMMDev: Guest Log: BIOS: AHCI 0-P#0: PCHS=16383/16/63 LCHS=1024/255/63 0x0000000003200000 sectors
+00:00:02.511662 PIT: mode=2 count=0x48d3 (18643) - 64.00 Hz (ch=0)
+00:00:02.523687 Display::i_handleDisplayResize: uScreenId=0 pvVRAM=000001b21cc00000 w=640 h=480 bpp=32 cbLine=0xA00 flags=0x0 origin=0,0
+00:00:02.549409 VBoxHeadless: starting event loop
+00:00:04.993444 Display::i_handleDisplayResize: uScreenId=0 pvVRAM=0000000000000000 w=720 h=400 bpp=0 cbLine=0x0 flags=0x0 origin=0,0
+00:00:05.005075 PIT: mode=2 count=0x10000 (65536) - 18.20 Hz (ch=0)
+00:00:05.005537 VMMDev: Guest Log: BIOS: Boot : bseqnr=1, bootseq=0231
+00:00:05.007127 VMMDev: Guest Log: BIOS: Boot from Floppy 0 failed
+00:00:05.007454 VMMDev: Guest Log: BIOS: Boot : bseqnr=2, bootseq=0023
+00:00:05.008312 VMMDev: Guest Log: BIOS: CDROM boot failure code : 0003
+00:00:05.008796 VMMDev: Guest Log: BIOS: Boot from CD-ROM failed
+00:00:05.009723 VMMDev: Guest Log: BIOS: Boot : bseqnr=3, bootseq=0002
+00:00:05.012818 VMMDev: Guest Log: BIOS: Booting from Hard Disk...
+00:00:08.093483 Display::i_handleDisplayResize: uScreenId=0 pvVRAM=000001b21cc00000 w=640 h=480 bpp=32 cbLine=0xA00 flags=0x0 origin=0,0
+00:00:14.670968 Display::i_handleDisplayResize: uScreenId=0 pvVRAM=0000000000000000 w=720 h=400 bpp=0 cbLine=0x0 flags=0x0 origin=0,0
+00:00:19.352390 GIM: KVM: VCPU  0: Enabled system-time struct. at 0x0000000059803000 - u32TscScale=0xa49bf25a i8TscShift=-1 uVersion=2 fFlags=0x1 uTsc=0xc75844c99 uVirtNanoTS=0x4016fd9cd TscKHz=3110396
+00:00:19.352706 TM: Host/VM is not suitable for using TSC mode 'RealTSCOffset', request to change TSC mode ignored
+00:00:20.124764 GIM: KVM: Enabled wall-clock struct. at 0x0000000059802000 - u32Sec=1796384247 u32Nano=215133100 uVersion=2
+00:00:21.889885 PIT: mode=2 count=0x4a9 (1193) - 1000.15 Hz (ch=0)
+00:00:22.062957 MsrExit/0: 0010:ffffffff9420b292/LM: RDMSR 00000087 -> 00000000 / VERR_CPUM_RAISE_GP_0
+00:00:22.850157 PIT: mode=0 count=0x10000 (65536) - 18.20 Hz (ch=0)
+00:00:22.990896 GIM: KVM: VCPU  1: Enabled system-time struct. at 0x0000000059803040 - u32TscScale=0xa49bf25a i8TscShift=-1 uVersion=2 fFlags=0x1 uTsc=0xf1812fae2 uVirtNanoTS=0x4da4f031e TscKHz=3110396
+00:00:22.991022 TM: Host/VM is not suitable for using TSC mode 'RealTSCOffset', request to change TSC mode ignored
+00:00:30.075618 OHCI: Software reset
+00:00:30.774869 PIIX3 ATA: Ctl#0: RESET, DevSel=0 AIOIf=0 CmdIf0=0xa0 (-1 usec ago) CmdIf1=0x00 (-1 usec ago)
+00:00:30.781953 PIIX3 ATA: Ctl#0: finished processing RESET
+00:00:30.830580 EHCI: Hardware reset
+00:00:30.859513 EHCI: USB Operational
+00:00:31.186945 EHCI: USB Suspended
+00:00:31.256018 OHCI: USB Reset
+00:00:31.309944 OHCI: Software reset
+00:00:31.311858 OHCI: USB Operational
+00:00:31.919121 MsrExit/1: 0010:ffffffff9420b292/LM: RDMSR c0011029 -> 00000000 / VERR_CPUM_RAISE_GP_0
+00:00:45.072538 AHCI#0: Reset the HBA
+00:00:45.072655 VD#0: Cancelling all active requests
+00:00:45.123513 AHCI#0: Port 0 reset
+00:00:45.126137 VD#0: Cancelling all active requests
+00:00:52.800576 drvNATAsyncIoThread: Wakeup socket read error in poll loop: 10040
+00:00:52.800622 NAT: Link up
