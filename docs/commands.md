@@ -309,3 +309,27 @@ sudo passwd 사용자명
 `& $VBox showvminfo app-01 --log 0 | Select-Object -Last 40`
 - --log 0 : 가장 최근 로그 파일
 - Select-Object -Last 40 : 마지막 40줄만 (`tail -n 40`과 같음)
+
+
+
+
+----
+
+## Day04.
+
+### `yes > /dev/null &`
+- /dev/null 출력 버림
+- & 백그라운드로 실행
+
+
+### `{ date; uptime; top -bn1 | head -12; echo; } | tee -a ~/evidence/day04/load.txt`
+- uptime : 가동시간
+- top : 리눅스에서 지금 돌고 있는 프로세스를 실시간으로 보여줌
+  - -b : batch 모드. 화면으로 보여주는거 말고 텍스트로 출력
+  - -n1 : 1번만 찍기
+  - | head -12 : 그 중 위의 12줄만
+- tee -a : 여러번 실행시 앞의 기록 지우지 않음 (동일한 이름의 파일 있을때 그 뒤에 이어서 작성)
+
+### >, >>
+- > 는 덮어쓰기
+- >>는 이어 붙여 쓰기
