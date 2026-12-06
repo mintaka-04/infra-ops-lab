@@ -333,3 +333,106 @@ sudo passwd 사용자명
 ### >, >>
 - > 는 덮어쓰기
 - >>는 이어 붙여 쓰기
+
+### `free -h`
+- 메모리 요약.
+
+
+### `lsblk`
+- 리눅스에 연결된 블록장치와 계층구조를 트리형태로 보여줌.
+- RO : 읽기 전용 여부 ( 1 = 읽기 전용, 0 = 읽기/쓰기)
+- Type : 장치종류 -> loop, disk, part, lvm, rom
+  - loop? 파일을 블록장치처럼 쓰기 위해 만든 가상 장치
+
+### `df -hT`
+- disk free
+- 파일시스템마다 얼마나 찼는지 확인
+- -T : 파일시스템 종류도 같이 표시
+- -h : GB, MB 처럼 읽기 편하게 표시
+
+### `sudo du -xhd1 /var | sort -h`
+- 폴더가 실제로 차지한 용량 확인
+- -x : 해당 경로와 같은 파일 시스템에 있는것만 계산.
+  -> 리눅스에서는 폴더 경로가 하위라고 해서 반드시 같은 파일 시스템에 있는건 아니라고!
+- -d1 : 한단계 아래 폴더까지 표시
+- | sort -h: 크기순 정렬
+
+### `sudo du --inodes -xd1 / | sort -n`
+- disk usage
+- inode 개수 확인
+
+### `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv`
+- LV 용량 늘리기
+- -l +100%FREE : free 부분의 100%를 더하기
+- -r : 파일시스템도 같이 늘리기
+  -> 파일시스템은 lv를 늘리기 전 크기로 알고 있기 때문에 반드시 추가해주어야 함.
+
+### `sudo fallocate -l 50M /var/tmp/small.img`
+- fallocate : 지정한 크기의 빈 파일을 빠르게 만들때 사용
+- touch, vi 와 달리 low-level 도구. 여기엔 dd도 속하는데 fallocatae가 dd보다 빠르다.
+
+### `sudo mkfs.ext4 -F -N 128 /var/tmp/small.img`
+- mkfs.ext4 : ext4 파일 시스템을 생성
+- -F : 강제로. 원래 해당 명령어는 블록장치에 파일시스템을 만드는건데 여기서는 일반 파일 대상이므로 그냥 진행하라는 의미.
+- -N 128 : inode를 128개만 만들기
+- 이 때 fallocate를 먼저 하는 이유는 디스크 공간을 사전 확보에서 실패를 미리 발견하기 위해서.
+
+### `sudo mkdir -p /mnt/small && sudo mount -o loop /var/tmp/small.img /mnt/small`
+- -o loop : 해당 파일을 가짜 디스크(loop)로 만들어서 연결하기.
+
+### `sleep 3600 < /var/tmp/big.bin &`
+- sleep 3600 : 1시간동안 아무것도 하지않고 기다리게 시킴.
+- < /var/tmp/big.ban : 해당 파일을 sleep의 입력으로 사용해라.
+
+### `sudo lsof +L1`
+- lsof (list open files) : 열려있는 파일 목록 출력
+- +L1 : 링크 수가 1 미만인 것만. 
+  - 보통 파일은 파일이름 디렉터리에서 inode를 가리키는 링크가 하나씩은 있기 때문에 적어도 1 이상. 
+  - rm 으로 파일이름 디렉터리에서 해당 파일이름을 지운 파일만이 0이기 때문
+
+
+### `sudo -v`
+
+
+### 
+ip 없음 -> ip -br addr
+
+sudo ip link add dummy0 type dummy     # 가짜 네트워크 카드 만들기
+ip -br addr                            # dummy0: DOWN, 주소 없음
+sudo ip link set dummy0 up             # 켜기
+sudo ip addr add 192.0.2.10/24 dev dummy0   # 주소 붙이기
+ip -br addr                            # dummy0에 192.0.2.10 생김
+sudo ip link del dummy0                # 정리
+
+
+포트 안열림
+
+sudo systemctl stop nginx
+sudo ss -tlnp | grep ':80 '            # 아무것도 안 나옴
+curl -v http://127.0.0.1               # Connection refused
+sudo systemctl start nginx
+
+다른 프로세스가 포트 점유
+
+sudo systemctl stop nginx
+sudo python3 -m http.server 80 &       # 파이썬이 80번을 차지
+sudo ss -tlnp | grep ':80 '            # users:(("python3",...)) ← nginx가 아님!
+curl -s http://127.0.0.1 | head -5     # nginx 페이지가 아니라 파일 목록이 나옴
+sudo systemctl start nginx             # 실패
+sudo journalctl -u nginx -n 5 --no-pager   # "Address already in use"
+sudo pkill -f http.server              # 정리
+sudo systemctl start nginx
+
+DNS 실패
+
+getent hosts ubuntu.com                # IP가 나옴 (정상)
+getent hosts no-such-host.invalid      # 아무것도 안 나옴 (실패)
+echo $?                                # 2 → 못 찾았다는 뜻
+
+http 응답 실패 세 종류
+
+curl -v http://127.0.0.1/not-found              # ① 연결됨, 응답 404
+curl -v --max-time 5 http://192.0.2.1           # ② 응답 없음 → 5초 뒤 타임아웃
+sudo systemctl stop nginx
+curl -v http://127.0.0.1                        # ③ 즉시 거절 (refused)
+sudo systemctl start nginx
