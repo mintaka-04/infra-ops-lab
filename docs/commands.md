@@ -22,8 +22,17 @@
 - Linux: `명령 --help`, `man 명령`
 - PowerShell: `Get-Help 명령`
 
+### > 문법
+>, >>
+- > 는 덮어쓰기
+- >>는 이어 붙여 쓰기
 
-
+### 백그라운드 실행 `&`
+- 명령어 끝에 `&`를 붙이면 백그라운드에서 실행
+- 이때 실행중인 작업을 확인하기 : `jobs`
+  - 현재 작업은 +, 이전 작업은 -
+- 프로세스 확인 : `pgrep -a 프로세스명`
+- 해당 작업 종료 : `kill PID`
 
 ---
 
@@ -101,9 +110,13 @@
 - Linux: `uptime`
 - PowerShell: `(Get-CimInstance Win32_OperatingSystem).LastBootUpTime` : 마지막 부팅 시각
 
-### IP 주소 / 라우팅
-- Linux: `ip -br addr` (주소), `ip route` (경로)
-- PowerShell: `ipconfig`, `Get-NetIPAddress` (주소) / `Get-NetRoute` (경로)
+### 네트워크 장치에 대한 IP 주소 및 네트워크 경로 확인
+- Linux: 
+  - `ip -br addr` : IP 주소 확인 
+  - `ip route` : 네트워크 경로 확인
+- PowerShell: 
+  - `ipconfig`, `Get-NetIPAddress` : IP 주소 확인 
+  - `Get-NetRoute` : 네트워크 경로 확인
 
 ### 디스크 용량
 - Linux: `df -h /` (-h : KB, MB, GB처럼 읽기 쉬운 단위)
@@ -119,6 +132,23 @@ for c in "cat /etc/os-release" "uname -r" "hostnamectl" "uptime" "ip -br addr" "
   echo "\$ $c"; eval "$c"; echo
 done | tee ~/evidence/day01/system.txt
 ```
+
+### 메모리 요약
+`free -h`
+
+### 연결된 블록 장치와 계층 구조를 트리 형태로 표시
+`lsblk`
+- RO : 읽기 전용 여부 ( 1 = 읽기 전용, 0 = 읽기/쓰기)
+- Type : 장치종류 -> loop, disk, part, lvm, rom
+  - loop? 파일을 블록장치처럼 쓰기 위해 만든 가상 장치
+
+### 디스크 장치 확인
+`df -hT`
+- disk free
+- 파일시스템마다 얼마나 찼는지 확인
+- -T : 파일시스템 종류도 같이 표시
+- -h : GB, MB 처럼 읽기 편하게 표시
+
 
 
 
@@ -138,6 +168,8 @@ done | tee ~/evidence/day01/system.txt
 
 ## 5. 서비스 관리
 
+### systemctl : systemd에게 서비스 관련 일을 시킴
+
 ### 서비스 상태 보기
 - Linux: `systemctl status 서비스이름`
   - 켜져 있는지, 언제부터 켜져 있었는지, 최근 로그 10줄
@@ -147,7 +179,6 @@ done | tee ~/evidence/day01/system.txt
 
 ### 부팅 시 자동으로 켜지게 + 지금 켜기 (Linux)
 `sudo systemctl enable --now nginx`
-- systemctl : systemd에게 서비스 관련 일을 시킴
 - enable : 부팅 시 자동으로 켜지게 등록
 - --now : 등록하면서 지금 바로 켜기
 
@@ -155,9 +186,11 @@ done | tee ~/evidence/day01/system.txt
 `sudo systemctl reload 서비스이름`
 - 서비스를 끄지 않고 설정만 다시 읽게 함
 
-### 설정 문법 검사 (Linux)
-- `sudo sshd -t` : ssh 설정 검사
-- `sudo nginx -t` : nginx 설정 검사
+### 서비스 종료
+`sudo systemctl stop nginx`
+
+### 서비스 시작
+`sudo systemctl start nginx`
 
 ### 검사 통과했을 때만 reload (Linux)
 `sudo nginx -t && sudo systemctl reload nginx`
@@ -167,7 +200,13 @@ done | tee ~/evidence/day01/system.txt
 - journalctl : systemd가 관리하는 서비스들의 로그를 보는 명령
 - -u : 해당 서비스 로그만
 - --since / --until : 시간 범위
+`sudo journalctl -u nginx -n 5 --no-pager`
+- -n 5 : 가장 최근 로그 5줄만 출력
+- --no-pager : 페이지 단위로 보여주지 않고 한번에 출력
 
+### 설정 문법 검사 (Linux)
+- `sudo sshd -t` : ssh 설정 검사
+- `sudo nginx -t` : nginx 설정 검사
 
 
 
@@ -180,6 +219,14 @@ done | tee ~/evidence/day01/system.txt
   - 이름에 nginx가 들어간 프로세스의 PID와 명령줄(해당 프로세스가 실행할 때 쓰인 명령)
   - `ps | grep`보다 간단한 버전
 - PowerShell: `Get-Process nginx`
+
+### 종료대상 지정
+`kill PID`
+- PID를 지정해 종료 요청
+`pkill 프로세스명`
+- 프로세스 이름으로 찾아 종료
+`pkill -f 문자열`
+- 실행 명령줄 전체에서 문자열을 검색해 종료
 
 ### 프로세스를 부모-자식 트리로 보기 (Linux)
 `ps -ef --forest | grep -A3 '[n]ginx: master'`
@@ -194,6 +241,26 @@ done | tee ~/evidence/day01/system.txt
   - 정규식 [n]은 글자 n 하나라서 실제로는 nginx를 찾지만,
   - grep 자기 자신은 `[n]ginx: master`라고 찍히므로 결과에서 빠짐
 
+### 계속 같은 출력 시키기
+`yes > /dev/null &`
+- yes : 계속 y를 출력시킴
+- /dev/null : 출력 버림
+- & : 백그라운드에서 실행
+
+### 프로세스, cpu, 메모리 사용 상태 확
+`{ date; uptime; top -bn1 | head -12; echo; } | tee -a ~/evidence/day04/load.txt`
+- date : 현재 날짜와 시간
+- top : 리눅스에서 지금 돌고 있는 프로세스를 실시간으로 보여줌
+  - -b : batch 모드. 화면갱신 없이 텍스트로 출력
+  - -n1 : 1번만 찍기
+  - | head -12 : 그 중 위의 12줄만
+- tee -a : 여러번 실행시 앞의 기록 지우지 않음 (동일한 이름의 파일 있을때 그 뒤에 이어서 작성)
+- { ... ; } : 여러 명령의 출력을 하나로 묶음
+
+### 파일을 입력으로 받아 백그라운드 실행
+`sleep 3600 < /var/tmp/big.bin &`
+- sleep 3600 : 1시간동안 아무것도 하지않고 기다리게 시킴.
+- < /var/tmp/big.ban : 해당 파일을 sleep의 입력으로 사용해라.
 
 
 
@@ -211,6 +278,10 @@ done | tee ~/evidence/day01/system.txt
   - `netstat -ano` : 포트와 PID
   - `Get-NetTCPConnection -State Listen` : 기다리는 TCP 포트만 (OwningProcess = PID)
 
+### 간단한 HTTP 서버 실행
+`sudo python3 -m http.server 80 &`
+- python3 -m http.server : python 내장 HTTP 서버 실행
+
 ### 웹 요청 보내기
 - Linux: `curl localhost`
   - curl : 웹 요청을 보내는 도구
@@ -219,11 +290,26 @@ done | tee ~/evidence/day01/system.txt
   - 80번 포트는 nginx가 기다리고 있으므로(nginx 설정의 listen 80)
     = 나 자신에게 설치된 nginx에게 웹페이지를 달라고 하고 응답 받아와라!
   - -I : 본문 말고 응답 헤더만
+  - -v : verbose 상세히 출력해달라
+  - -s : silent. 조용히 실행. 불필요한 출력 숨기기
 - PowerShell: `curl.exe http://127.0.0.1:8080`
   - 주의: PowerShell 5.1에서 그냥 `curl`은 진짜 curl이 아니라 `Invoke-WebRequest`의 별칭. `.exe`를 붙여야 진짜 curl
   - `curl.exe -I ...` : 헤더만
 
+### 가상 네트워크 인터페이스에 대한 IP 주소 / 라우팅
+`sudo ip link add dummy0 type dummy`
+- `ip link add dummy0` : dummy0 이라는 이름의 새로운 가상 네트워크 장치를 추가
+- `type dummy` : 장치종류를 dummy로 지정 -> 실제 물리 랜카드 없이 커널 내부에서만 동작. 전송되는 패킷을 별도의 외부 전송 없이 폐기.
 
+`sudo ip link set dummy0 up`
+- `ip link set dummy0 up` : 해당 가상 네트워크 장치를 활성화시킴
+
+`sudo ip addr add 192.0.2.10/24 dev dummy0`
+- `ip addr add` : 네트워크 인터페이스에 IP 주소를 할당
+- `dev` : 다음의 인터페이스에 해당 IP 주소 할당.
+
+`sudo ip link del dummy0`
+- `ip link del` : 해당 네트워크 인터페이스 삭제
 
 
 ---
@@ -259,6 +345,9 @@ sudo passwd 사용자명
 ### sudo 비밀번호 기억 지우기
 `sudo -k` : 다음 sudo 때 비밀번호를 다시 묻게 함 (자리 비울때 유용!)
 
+### sudo 인증 유효 시간 갱신
+`sudo -v`
+- -v : validate. 비밀번호 미리 입력 (스크립트가 너무 길때 미리 입력)
 
 
 
@@ -313,121 +402,80 @@ sudo passwd 사용자명
 
 
 
-----
 
-## Day04.
+---
 
-### `yes > /dev/null &`
-- /dev/null 출력 버림
-- & 백그라운드로 실행
+## 11. 디스크, 파일시스템 
 
-
-### `{ date; uptime; top -bn1 | head -12; echo; } | tee -a ~/evidence/day04/load.txt`
-- uptime : 가동시간
-- top : 리눅스에서 지금 돌고 있는 프로세스를 실시간으로 보여줌
-  - -b : batch 모드. 화면으로 보여주는거 말고 텍스트로 출력
-  - -n1 : 1번만 찍기
-  - | head -12 : 그 중 위의 12줄만
-- tee -a : 여러번 실행시 앞의 기록 지우지 않음 (동일한 이름의 파일 있을때 그 뒤에 이어서 작성)
-
-### >, >>
-- > 는 덮어쓰기
-- >>는 이어 붙여 쓰기
-
-### `free -h`
-- 메모리 요약.
-
-
-### `lsblk`
-- 리눅스에 연결된 블록장치와 계층구조를 트리형태로 보여줌.
-- RO : 읽기 전용 여부 ( 1 = 읽기 전용, 0 = 읽기/쓰기)
-- Type : 장치종류 -> loop, disk, part, lvm, rom
-  - loop? 파일을 블록장치처럼 쓰기 위해 만든 가상 장치
-
-### `df -hT`
-- disk free
-- 파일시스템마다 얼마나 찼는지 확인
-- -T : 파일시스템 종류도 같이 표시
-- -h : GB, MB 처럼 읽기 편하게 표시
-
-### `sudo du -xhd1 /var | sort -h`
-- 폴더가 실제로 차지한 용량 확인
+### 디렉터리별 용량 및 inode 사용량 확인
+`sudo du -xhd1 /var | sort -h`
+`sudo du --inodes -xd1 / | sort -n`
+- du : 폴더가 실제로 차지한 용량 확인 (disk usage)
+- -- inode : inode 개수 확인
 - -x : 해당 경로와 같은 파일 시스템에 있는것만 계산.
   -> 리눅스에서는 폴더 경로가 하위라고 해서 반드시 같은 파일 시스템에 있는건 아니라고!
 - -d1 : 한단계 아래 폴더까지 표시
-- | sort -h: 크기순 정렬
+- sort -h: 크기순 정렬
+- sort -n : 숫자 기준 정렬
 
-### `sudo du --inodes -xd1 / | sort -n`
-- disk usage
-- inode 개수 확인
-
-### `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv`
+### 논리 볼륨(LV) 용량 확장
+`sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv`
 - LV 용량 늘리기
 - -l +100%FREE : free 부분의 100%를 더하기
 - -r : 파일시스템도 같이 늘리기
   -> 파일시스템은 lv를 늘리기 전 크기로 알고 있기 때문에 반드시 추가해주어야 함.
 
-### `sudo fallocate -l 50M /var/tmp/small.img`
+### 지정한 크기의 파일 생성
+`sudo fallocate -l 50M /var/tmp/small.img`
 - fallocate : 지정한 크기의 빈 파일을 빠르게 만들때 사용
 - touch, vi 와 달리 low-level 도구. 여기엔 dd도 속하는데 fallocatae가 dd보다 빠르다.
 
-### `sudo mkfs.ext4 -F -N 128 /var/tmp/small.img`
+### 파일 시스템 생성
+`sudo mkfs.ext4 -F -N 128 /var/tmp/small.img`
 - mkfs.ext4 : ext4 파일 시스템을 생성
 - -F : 강제로. 원래 해당 명령어는 블록장치에 파일시스템을 만드는건데 여기서는 일반 파일 대상이므로 그냥 진행하라는 의미.
 - -N 128 : inode를 128개만 만들기
 - 이 때 fallocate를 먼저 하는 이유는 디스크 공간을 사전 확보에서 실패를 미리 발견하기 위해서.
 
-### `sudo mkdir -p /mnt/small && sudo mount -o loop /var/tmp/small.img /mnt/small`
+### Loop 장치 마운트
+`sudo mkdir -p /mnt/small && sudo mount -o loop /var/tmp/small.img /mnt/small`
 - -o loop : 해당 파일을 가짜 디스크(loop)로 만들어서 연결하기.
 
-### `sleep 3600 < /var/tmp/big.bin &`
-- sleep 3600 : 1시간동안 아무것도 하지않고 기다리게 시킴.
-- < /var/tmp/big.ban : 해당 파일을 sleep의 입력으로 사용해라.
-
-### `sudo lsof +L1`
+### 삭제된 파일을 계속 점유하는 프로세스 확인
+`sudo lsof +L1`
 - lsof (list open files) : 열려있는 파일 목록 출력
 - +L1 : 링크 수가 1 미만인 것만. 
   - 보통 파일은 파일이름 디렉터리에서 inode를 가리키는 링크가 하나씩은 있기 때문에 적어도 1 이상. 
   - rm 으로 파일이름 디렉터리에서 해당 파일이름을 지운 파일만이 0이기 때문
 
 
-### `sudo -v`
 
 
-### 
-ip 없음 -> ip -br addr
-
-sudo ip link add dummy0 type dummy     # 가짜 네트워크 카드 만들기
-ip -br addr                            # dummy0: DOWN, 주소 없음
-sudo ip link set dummy0 up             # 켜기
-sudo ip addr add 192.0.2.10/24 dev dummy0   # 주소 붙이기
-ip -br addr                            # dummy0에 192.0.2.10 생김
-sudo ip link del dummy0                # 정리
+----
 
 
-포트 안열림
 
-sudo systemctl stop nginx
-sudo ss -tlnp | grep ':80 '            # 아무것도 안 나옴
-curl -v http://127.0.0.1               # Connection refused
-sudo systemctl start nginx
 
-다른 프로세스가 포트 점유
 
-sudo systemctl stop nginx
-sudo python3 -m http.server 80 &       # 파이썬이 80번을 차지
-sudo ss -tlnp | grep ':80 '            # users:(("python3",...)) ← nginx가 아님!
-curl -s http://127.0.0.1 | head -5     # nginx 페이지가 아니라 파일 목록이 나옴
-sudo systemctl start nginx             # 실패
-sudo journalctl -u nginx -n 5 --no-pager   # "Address already in use"
-sudo pkill -f http.server              # 정리
-sudo systemctl start nginx
+
+
+
+
+
 
 DNS 실패
 
 getent hosts ubuntu.com                # IP가 나옴 (정상)
 getent hosts no-such-host.invalid      # 아무것도 안 나옴 (실패)
 echo $?                                # 2 → 못 찾았다는 뜻
+
+
+
+
+
+
+
+
 
 http 응답 실패 세 종류
 
