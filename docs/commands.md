@@ -34,6 +34,12 @@
 - 프로세스 확인 : `pgrep -a 프로세스명`
 - 해당 작업 종료 : `kill PID`
 
+### 명령어 종료 상태 확인
+`echo $?`
+- $? : 직전에 실행한 명령어의 종료 상태코드
+- 0일시 성공, 0이 아닐때 실패 또는 특정 상황
+
+
 ---
 
 ## 1. 파일 · 디렉터리
@@ -292,6 +298,7 @@ done | tee ~/evidence/day01/system.txt
   - -I : 본문 말고 응답 헤더만
   - -v : verbose 상세히 출력해달라
   - -s : silent. 조용히 실행. 불필요한 출력 숨기기
+  - --max-time 5 : 요청 전체의 최대 실행 시간을 5초로 제한
 - PowerShell: `curl.exe http://127.0.0.1:8080`
   - 주의: PowerShell 5.1에서 그냥 `curl`은 진짜 curl이 아니라 `Invoke-WebRequest`의 별칭. `.exe`를 붙여야 진짜 curl
   - `curl.exe -I ...` : 헤더만
@@ -300,6 +307,11 @@ done | tee ~/evidence/day01/system.txt
 `sudo ip link add dummy0 type dummy`
 - `ip link add dummy0` : dummy0 이라는 이름의 새로운 가상 네트워크 장치를 추가
 - `type dummy` : 장치종류를 dummy로 지정 -> 실제 물리 랜카드 없이 커널 내부에서만 동작. 전송되는 패킷을 별도의 외부 전송 없이 폐기.
+
+
+### 이름에 해당하는 IP 확인
+`sudo getent hosts ubuntu.com`
+- getent : 시스템에 등록된 정보 찾아보기
 
 `sudo ip link set dummy0 up`
 - `ip link set dummy0 up` : 해당 가상 네트워크 장치를 활성화시킴
@@ -310,6 +322,7 @@ done | tee ~/evidence/day01/system.txt
 
 `sudo ip link del dummy0`
 - `ip link del` : 해당 네트워크 인터페이스 삭제
+
 
 
 ---
@@ -452,35 +465,3 @@ sudo passwd 사용자명
 
 
 ----
-
-
-
-
-
-
-
-
-
-
-
-DNS 실패
-
-getent hosts ubuntu.com                # IP가 나옴 (정상)
-getent hosts no-such-host.invalid      # 아무것도 안 나옴 (실패)
-echo $?                                # 2 → 못 찾았다는 뜻
-
-
-
-
-
-
-
-
-
-http 응답 실패 세 종류
-
-curl -v http://127.0.0.1/not-found              # ① 연결됨, 응답 404
-curl -v --max-time 5 http://192.0.2.1           # ② 응답 없음 → 5초 뒤 타임아웃
-sudo systemctl stop nginx
-curl -v http://127.0.0.1                        # ③ 즉시 거절 (refused)
-sudo systemctl start nginx
