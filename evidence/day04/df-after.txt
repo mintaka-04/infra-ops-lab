@@ -1,0 +1,2 @@
+Filesystem                        Type  Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv ext4   23G  5.1G   17G  24% /

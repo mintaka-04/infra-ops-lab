@@ -1,0 +1,3 @@
+COMMAND  PID    USER FD   TYPE DEVICE  SIZE/OFF NLINK   NODE NAME
+systemd    1    root 68u   REG    0,1         0     0   1048 /memfd:systemd-udevd (deleted)
+sleep   4458 mintaka  0r   REG  252,0 524288000     0 131180 /var/tmp/big.bin (deleted)

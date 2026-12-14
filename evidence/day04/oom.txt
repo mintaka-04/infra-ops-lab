@@ -1,0 +1,1 @@
+Dec 05 15:36:02 app-01 kernel: Out of memory: Killed process 2248 (python3) total-vm:1483596kB, anon-rss:1386680kB, file-rss:2732kB, shmem-rss:0kB, UID:1000 pgtables:2784kB oom_score_adj:0

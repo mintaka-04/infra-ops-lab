@@ -1,0 +1,45 @@
+Sat Dec  5 11:15:01 AM UTC 2026
+ 11:15:01 up 6 min,  1 user,  load average: 0.04, 0.65, 0.45
+top - 11:15:02 up 6 min,  1 user,  load average: 0.04, 0.65, 0.45
+Tasks: 127 total,   3 running, 124 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 35.7 us, 50.0 sy,  0.0 ni,  0.0 id,  0.0 wa,  0.0 hi, 14.3 si,  0.0 st 
+MiB Mem :   1642.5 total,   1077.9 free,    387.4 used,    321.4 buff/cache     
+MiB Swap:   2044.0 total,   2044.0 free,      0.0 used.   1255.1 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   1433 root      20   0   39952  24324  13344 R  29.2   1.4   0:00.50 package+
+   1441 root      20   0   18732   3736   2868 R  20.8   0.2   0:00.05 16
+      1 root      20   0   24880  16320  11808 S   8.3   1.0   0:17.45 systemd
+     25 root      20   0       0      0      0 S   4.2   0.0   0:01.38 ksoftir+
+   1240 mintaka   20   0   22072  12944  10732 S   4.2   0.8   0:01.32 systemd
+
+Sat Dec  5 11:21:44 AM UTC 2026
+ 11:21:44 up 13 min,  1 user,  load average: 0.00, 0.17, 0.29
+top - 11:21:45 up 13 min,  1 user,  load average: 0.00, 0.17, 0.29
+Tasks: 132 total,   3 running, 129 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 65.0 us, 20.0 sy,  0.0 ni,  0.0 id,  0.0 wa,  0.0 hi, 15.0 si,  0.0 st 
+MiB Mem :   1642.5 total,   1091.0 free,    372.6 used,    323.1 buff/cache     
+MiB Swap:   2044.0 total,   2044.0 free,      0.0 used.   1269.9 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   1472 root      20   0 1590668  17512  13064 R  84.6   1.0   0:00.16 snapd
+   1466 root      20   0   25084  16624   7396 R  69.2   1.0   0:00.33 apport
+   1469 mintaka   20   0   10776   5868   3816 R   7.7   0.3   0:00.05 top
+      1 root      20   0   24880  16320  11808 S   0.0   1.0   0:17.52 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.05 kthreadd
+
+Sat Dec  5 11:31:40 AM UTC 2026
+ 11:31:40 up 23 min,  1 user,  load average: 0.00, 0.02, 0.15
+top - 11:31:41 up 23 min,  1 user,  load average: 0.00, 0.02, 0.15
+Tasks: 133 total,   6 running, 127 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 53.8 us, 30.8 sy,  0.0 ni,  0.0 id,  0.0 wa,  0.0 hi, 15.4 si,  0.0 st 
+MiB Mem :   1642.5 total,   1077.8 free,    377.6 used,    331.4 buff/cache     
+MiB Swap:   2044.0 total,   2044.0 free,      0.0 used.   1264.9 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   1580 root      20   0   24948  15836   7344 R  31.6   0.9   0:00.24 apport
+   1576 root      20   0   25084  16628   7420 R  26.3   1.0   0:00.28 apport
+   1589 root      20   0   19744   8908   7488 D  15.8   0.5   0:00.06 (sa1)
+   1579 root      20   0   17292   7800   6704 R  10.5   0.5   0:00.12 systemd+
+   1581 root      20   0   22616  11412   9740 R  10.5   0.7   0:00.07 (system+
+

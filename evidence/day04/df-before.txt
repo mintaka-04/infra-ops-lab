@@ -1,0 +1,11 @@
+Filesystem                        Type   Size  Used Avail Use% Mounted on
+tmpfs                             tmpfs  329M  1.1M  328M   1% /run
+/dev/mapper/ubuntu--vg-ubuntu--lv ext4    12G  5.1G  5.6G  48% /
+tmpfs                             tmpfs  822M     0  822M   0% /dev/shm
+tmpfs                             tmpfs  822M     0  822M   0% /tmp
+none                              tmpfs  1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+/dev/sda2                         ext4   2.0G   96M  1.7G   6% /boot
+none                              tmpfs  1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+none                              tmpfs  1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+tmpfs                             tmpfs  165M  8.0K  165M   1% /run/user/1000
+none                              tmpfs  1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
