@@ -51,7 +51,8 @@
   - PowerShell의 `mkdir`도 중간 경로는 알아서 만들어 줌
 
 ### 파일 내용 보기
-- Linux: `cat 파일`
+- Linux: `cat 파일이름`
+  - concatenate
 - PowerShell: `Get-Content 파일` (`cat`, `type`이라고 써도 됨)
 
 ### 마지막 몇 줄 보기 / 실시간으로 계속 보기
@@ -64,9 +65,11 @@
 
 ### ssh로 파일 복사해 오기
 - Linux, PowerShell 둘 다: `scp -P 2222 -r 원격주소:경로 .`
-  - -P : 포트 (대문자 P. ssh는 소문자 -p라서 헷갈림 주의)
+  - scp : ssh 기반 파일 복사 명령어.
+  - -P : 원격 서버의 포트 (대문자 P. ssh는 소문자 -p라서 헷갈림 주의) 를 지정.
   - -r : 폴더째 복사
   - . : 지금 있는 폴더로
+  - 나열 순서는 scp 원본 목적지
 
 ### 소유자 / 그룹 변경 (Linux 전용)
 `sudo chown 소유자:그룹 파일이나폴더`
@@ -74,8 +77,16 @@
 ### 권한 변경 (Linux 전용)
 `sudo chmod 권한숫자 파일이나폴더`
 - 예: 700 = 나만 읽기·쓰기·실행, 600 = 나만 읽기·쓰기
+`sudo chmod +x ~/break.sh`
+- 해당 파일/폴더의 user, group, others에 전부 실행(x) 권한을 더해주기
 
+### 파일 문법 검사
+`basn -n ~/break.sh`
+- 실행하지 않고 문법 오류만 검사
 
+## 파일 종류 판별
+`file ~/break.sh`
+- 파일 헤더나 내용을 기준으로 실제 해당 파일의 종류 판단.(sh인지 이미지인지 기타등등..)
 
 
 ---
@@ -88,6 +99,7 @@
   - -i : 대소문자 무시
   - -A3 : 찾은 줄 뒤로 3줄 더 (After)
   - 권한 필요한 파일이면 앞에 `sudo`
+  - -n : 일치하는 줄 표시할 때 파일 내 줄 번호도 같이 표시
 - PowerShell: `Select-String 검색할문자열 파일`
   - 기본이 대소문자 무시
   - 폴더 전체: `Get-ChildItem 폴더 -Recurse -File | Select-String 검색할문자열`

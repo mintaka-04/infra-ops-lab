@@ -25,11 +25,11 @@ while :; do
     [[ " $* " == *" $n "* ]] || break
 done
 
-case $n in in
+case $n in
     1) systemctl stop nginx ;;
     2) chmod 000 /var/www/html/index.nginx-debian.html ;;  # 권한 전부 없앰
     3) systemctl stop nginx
-       nohub python3 -m http.server 80 >/dev/null 2>&1 &    # nohup = no hangup. 터미널 닫아도 프로그램 안꺼짐. 파이썬이 이 파일보다 더 오래 실행되어야하기 때문.
+       nohup python3 -m http.server 80 >/dev/null 2>&1 &    # nohup = no hangup. 터미널 닫아도 프로그램 안꺼짐. 파이썬이 이 파일보다 더 오래 실행되어야하기 때문.
        sleep 1; systemctl start nginx || true  ;;   # 위에서 -e 옵션 있어서 여기서 에러나도 넘어가기 위해 true 사용.
     4) echo "invalid_directive;" > /etc/nginx/conf.d/zz-change.conf
        systemctl restart nginx || true ;;
