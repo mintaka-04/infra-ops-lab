@@ -1,0 +1,358 @@
+    1  ls /etc/ssh/
+    2  ssh-keygen -lf /etc/ssh/ssh_host/ed25519_key.pub
+    3  ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+    4  cat /etc/os-release
+    5  uname -r
+    6  hostnamectl
+    7  uptime
+    8  ip -br addr
+    9  ip route
+   10  df -h /
+   11  systemctl status ssh
+   12  ls -al
+   13  mkdir -p ~/evidence/day01
+   14  for c in "cat /etc/os-release" "uname -r" "hostnamectl" "uptime" "ip -br addr" "ip route" "df -h /"; do   echo "\$ $c"; eval "$c"; echo; done | tee ~/evidence/day01/system.txt
+   15  systemctl status ssh --no-pager | tee ~/evidence/day01/ssh-status.txt
+   16  ls -al
+   17  sudo apt update && sudo apt upgrade -y
+   18  cat /var/run/reboot-required
+   19  sudo reboot
+   20  uname -r
+   21  sudo poweroff
+   22  ls ~
+   23  sudo poweroff
+   24  mkdir -p ~/evidence/day02
+   25  ls ~
+   26  sudo journalctl -u ssh --since "2026-12-01 21:45" --until "2026-12-01 22:00" --no-pager | tee ~/evidence/day02/day1-ssh-fail.txt
+   27  timedatectl
+   28  sudo journalctl -u ssh --since "2026-12-01 12:45" --until "2026-12-01 13:00" --no-pager | tee ~/evidence/day02/day1-ssh-fail.txt
+   29  sudo groupadd ops-lab
+   30  sudo useradd -m -s /bin/bash -G ops-lab labuser
+   31  echo ~
+   32  ls /home
+   33  ls -a ~
+   34  echo $SHELL
+   35  sudo passwd labuser
+   36  id labuser
+   37  getent passwd labuser
+   38  for c in "id labuser" "getent group ops-lab" "getent passwd labuser" "ls -ld /home/labuser"; do   echo "\$ $c"; eval "$c"; echo; done | tee ~/evidence/day02/users.txt
+   39  getent passwd
+   40  getent passwd | cut -d: -f1
+   41  getent passwd | awk -F: '$3 >= 1000 && $3 < 65534 {print $1, $3, $6, $7}'
+   42  who
+   43  who am i
+   44  who
+   45  sudo mkdir -p /opt/infra-lab/shared
+   46  ls -al
+   47  sudo chown root:ops-lab /opt/infra-lab/shared
+   48  sudo chmod 2770 /opt/infra-lab/shared
+   49  ls -ld /opt/infra-lab/shared
+   50  sudo -u labuser touch /opt/infra-lab/shared/from-labuser.txt
+   51  sudo -u labuser ls -l /opt/infra-lab/shared
+   52  touch /opt/infra-lab/shared/from-mintaka.txt
+   53  ls -l /opt/infra-lab/shared
+   54  sudo chmod 770 /opt/infra-lab/shared
+   55  ls -ld /opt/infra-lab/shared
+   56  sudo chmod g-s /opt/infra-lab/shared
+   57  ls -ld /opt/infra-lab/shared
+   58  sudo -u labuser touch /opt/infra-lab/shared/from-labuser-no-setgid.txt
+   59  sudo -u labuser ls -l /opt/infra-lab/shared
+   60  sudo chmod g+s /opt/infra-lab/shared
+   61  exit
+   62  sudo journalctl -u ssh 5 --no-pager
+   63  sudo journalctl -u ssh -n 5 --no-pager
+   64  sudo journalctl -u ssh -n 5 --no-pager | tee ~/evidence/day02/ssh-publickey.txt
+   65  exit
+   66  ls /etc/ssh/sshd_config.d/
+   67  sudo grep -ri passwordauthentication /etc/ssh/sshd_config /etc/ssh/sshd_config.d/
+   68  ls -al
+   69  cd /etc/ssh
+   70  ls -al
+   71  cd $HOME
+   72  vi /etc/ssh/sshd_config
+   73  vi /etc/ssh/sshd_config.d/50-cloud-init.conf 
+   74  sudo tee /etc/ssh/sshd_config.d/10-no-password.conf <<'EOF'
+   75  PasswordAuthentication no
+   76  KbdInteractiveAuthentication no
+   77  EOF
+   78  sudo sshd -t
+   79  sudo sshd -T | grep -Ei 'passwordauthentication|kbdinteractiveauthentication'
+   80  sudo systemctl reload ssh
+   81  sudo poweroff
+   82  sudo ss -tulpn
+   83  ip -br addr
+   84  ip route
+   85  ip route get 8.8.8.8
+   86  ip route get 10.0.2.2
+   87  resolvectl status
+   88  ping -c 3 10.0.2.2
+   89  ping -c 3 8.8.8.8
+   90  ping -c 3 ubuntu.com
+   91  for c in "sudo ss -tulpn" "ip -br addr" "ip route" "resolvectl status" "ping -c 3 10.0.2.2" "ping -c 3 8.8.8.8" "ping -c 3 ubuntu.com"; do   echo "\$ $c"; eval "$c"; echo; done 2>&1 | tee ~/evidence/day02/network.txt
+   92  ls ~/evidence/day02
+   93  sudo poweroff
+   94  systemd-analyze
+   95  systemd-analyze blame | head
+   96  sudo apt update
+   97  sudo apt install nginx -y
+   98  sudo systemctl enable --now nginx
+   99  systemctl status nginx
+  100  curl localhost
+  101  mkdir -p ~/evidence/day3
+  102  cd ~/evidence/day3
+  103  systemctl status nginx --no-pager | tee 01-nginx-status.txt
+  104  curl -I localhost | tee curl-localhost.txt
+  105  cd $HOME
+  106  & "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" controlvm "app-01" natpf1 "http,tcp,127.0.0.1,8080,,80"
+  107  ps -ef --forest | grep -A3 '[n]ginx: master'
+  108  ps -ef --forest | grep -A3 '[n]ginx: master' | tee ps-nginx-master.txt
+  109  mv ps-nginx-master.txt ~/evidence/day3/ps-nginx-master.txt
+  110  ls ~/evidence/day3
+  111  systemctl cat nginx
+  112  systemctl cat nginx | tee ~/evidence/day3/nginx-unit.txt
+  113  pgrep -a nginx | tee ~/evidence/day3/pid-1-before.txt
+  114  sudo systemctl reload nginx
+  115  pgrep -a nginx | tee ~/evidence/day3/pid-2-after-reload.txt
+  116  sudo systemctl restart nginx
+  117  pgrep -a nginx | tee ~/evidence/day3/pid-3-after-restart.txt
+  118  sudo nginx -t
+  119  cd /etc/nginx
+  120  ls -al
+  121  cd $HOME
+  122  ls -al
+  123  echo 'server { listen 8081 }' | sudo tee /etc/nginx/conf.d/broken.conf
+  124  sudo nginx -t
+  125  sudo nginx -t && sudo systemctl reload nginx
+  126  sudo rm /etc/nginx/conf.d/broken.conf 
+  127  sudo nginx -t
+  128  echo 'server { listen 8081 }' | sudo tee /etc/nginx/conf.d/broken.conf
+  129  sudo nginx -t 2>&1 | tee ~/evidence/day3/nginx-t-fail.txt
+  130  sudo rm /etc/nginx/conf.d/broken.conf 
+  131  sudo nginx -t
+  132  sudo tail -n 10 /var/log/nginx/access.log
+  133  sudo tail -n 10 /var/log/nginx/error.log
+  134  sudo grep 'not-found' /var/log/nginx/access.log | tee ~/evidence/day3/access-404.txt
+  135  sudo journalctl -u nginx --since today --no-pager
+  136  sudo journalctl -u nginx --since today --no-pager | tee ~/evidence/day3/journal-nginx.txt
+  137  cd ~/evidence/day03
+  138  cd /evidence
+  139  ls -al
+  140  cd evidence
+  141  cd day03
+  142  ls -al
+  143  cd day3
+  144  ls -al
+  145  vi pid-1-before.txt 
+  146  vi pid-2-after-reload.txt 
+  147  vi pid-3
+  148  vi pid-3-after-restart.txt 
+  149  cd $HOME
+  150  cat /etc/logrotate.d/nginx
+  151  cat /etc/logrotate.d/nginx | tee ~/evidence/day3/logrotate-nginx-conf.txt
+  152  sudo logrotate -d /etc/logrotate.d/nginx
+  153  sudo logrotate -d /etc/logrotate.d/nginx 2>&1 | tee ~/evidence/day3/logrotate-dryrun.txt
+  154  grep nginx /var/lib/logrotate/status
+  155  sudo grep nginx /var/lib/logrotate/status
+  156  systemctl list-timers logrotate
+  157  ls -l /var/log/nginx
+  158  ls ~/evidence/day3
+  159  sudo poweroff
+  160  exit
+  161  cd ~/evidence/
+  162  ls -al
+  163  cd day04
+  164  ls -al
+  165  rm load.txt 
+  166  ls -al
+  167  cd ~
+  168  ls -al
+  169  timeout 150 nice -n 19 yes > /dev/null & sleep 120; { date; uptime; top -bn1 | head -12; echo; } | tee -a ~/evidence/day04/load.txt
+  170  for i in 1 2; do timeout 150 nice -n 19 yes > /dev/null & done; sleep 120; { date; uptime; top -bn1 | head -12; echo; } | tee -a ~/evidence/day04/load.txt
+  171  uptime
+  172  time ( for i in 1 2 3 4; do timeout 150 nice -n 19 yes > /dev/null & done; sleep 120; { date; uptime; top -bn1 | head -12; echo; } | tee -a ~/evidence/day04/load.txt )
+  173  cat ~/evidence/day04/load.txt
+  174  vi ~/evidence/day04/load.txt 
+  175  pgrep yes
+  176  free -h | tee ~/evidence/day04/mem-before.txt
+  177  sudo swapoff -a
+  178  python3 -c "a=[]; [a.append(' ' * 100_000_000) for _ in range(60)]"
+  179  sudo journalctl -k | grep -i -A5 "out of memory" | tee ~/evidence/day04/oom.txt
+  180  sudo swapon -a
+  181  free -h
+  182  date
+  183  timedatectl
+  184  sudo systemctl restart systemd-timesyncd
+  185  systemctl status chrony --no-pager
+  186  chronyc tracking
+  187  sudo systemctl restart chrony
+  188  sleep 20
+  189  chronyc tracking
+  190  date
+  191  lsblk | tee ~/evidence/day04/lsblk.txt
+  192  df -hT | tee ~/evidence/day04/df-before.txt
+  193  sudo du -xhd1 /var | sort -h
+  194  sudo du -xhd1 / | sort -h
+  195  ls -lh /
+  196  sudo vgs
+  197  sudo lvs
+  198  sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
+  199  sudo vgs
+  200  df -hT / | tee ~/evidence/day04/df-after.txt
+  201  sudo fallocate -l 50M /var/tmp/small.img
+  202  sudo mkfs.ext4 -F -N 128 /var/tmp/small.img
+  203  sudo mkdir -p /mnt/small && sudo mount -o loop /var/tmp/small.img /mnt/small
+  204  for i in $(seq 1 500); do sudo touch /mnt/small/f$i || break; done
+  205  df -h /mnt/small | tee ~/evidence/day04/inode-df-h.txt
+  206  df -i /mnt/small | tee ~/evidence/day04/inode-df-i.txt
+  207  sudo umount /mnt/small && sudo rm /var/tmp/small.img
+  208  ls /mnt/small | wc -l
+  209  df -h / | tee ~/evidence/day04/deleted-0-before.txt
+  210  fallocate -l 500M /var/tmp/big.bin
+  211  df -h / | tee ~/evidence/day04/deleted-1-created.txt
+  212  sleep 3600 < /var/tmp/big.bin &
+  213  rm /var/tmp/big.bin
+  214  ls /var/tmp/big.bin
+  215  df -h | tee ~/evidence/day04/deleted-2-removed.txt
+  216  sudo lsof +L1 | tee ~/evidence/day04/deleted-lsof.txt
+  217  kill %1
+  218  df -h / | tee ~/evidence/day04/deleted-3-killed.txt
+  219  sudo -v
+  220  sudo ip link add dummy0 type dummy
+  221  ip -br addr
+  222  sudo ip link set dummy0 up
+  223  sudo ip addr add 192.0.2.10/24 dev dummy0
+  224  ip -br addr
+  225  sudo ip link del dummy0
+  226  sudo systemctl stop nginx
+  227  sudo ss -tlnp | grep ':80'
+  228  curl -v http://127.0.0.1
+  229  sudo systemctl start nginx
+  230  sudo systemctl stop nginx
+  231  sudo python3 -m http.server 80 &
+  232  sudo ss -tlnp | grep ':80 '
+  233  curl -s http://127.0.0.1 | head -5
+  234  sudo systemctl start nginx
+  235  sudo journalctl -u nginx -n 5 --no-pager
+  236  sudo pkill -f http.server
+  237  sudo systemctl start nginx
+  238  getent hosts ubuntu.com
+  239  getent hosts no-such-host.invalid
+  240  echo $? 
+  241  curl -v http://127.0.0.1/not-found
+  242  curl -v --max-time 5 http://192.0.2.1
+  243  sudo systemctl stop nginx
+  244  curl -v http://127.0.0.1 
+  245  sudo systemctl start nginx
+  246  sudo poweroff
+  247  curl -I http://127.0.0.1
+  248  ls -al
+  249  chmod +x ~/break.노
+  250  chmod +x ~/break.sh
+  251  ls -al
+  252  ls -l ~/break.sh
+  253  bash -n ~/break.sh && echo "문법 OK"
+  254  ls -al
+  255  bash -n ~/break.sh && echo "문법 OK"
+  256  file ~/break.sh
+  257  cat ~/break.sh
+  258  bash -n ~/break.sh && echo "문법 OK"
+  259  file ~/break.sh
+  260  grep -n "python3" ~/break.sh
+  261  ls -l ~/break.sh /var/www/html/
+  262  sudo poweroff
+  263  timedatectl
+  264  curl -I http://127.0.0.1
+  265  date
+  266  sudo ./break.sh 3
+  267  curl -I http://127.0.0.1
+  268  systemctl status nginx
+  269  sudo ss -tlnp
+  270  ls -l /etc/nginx/conf.d/
+  271  cat /etc/nginx/conf.d/zz-change.conf 
+  272  sudo mv /etc/nginx/conf.d/zz-change.conf ~/
+  273  sudo nginx -t
+  274  sudo systemctl start nginx
+  275  curl -I http://127.0.0.1
+  276  date
+  277  sudo cat /root/.last-fault
+  278  mkdir -p ~/evidence/day07
+  279  history > ~/evidence/day07/history.txt
+  280  curl -I http://127.0.0.1
+  281  date
+  282  sudo ./break.sh 3 4
+  283  curl -I http://127.0.0.1
+  284  systemctl status nginx
+  285  sudo journalctl -u nginx -n 30
+  286  sudo journalctl --since "06:27:30" --until "06:28:30"
+  287  sudo systemctl start nginx
+  288  curl -I http://127.0.0.1
+  289  date
+  290  sudo cat /root/.last-fault
+  291  sudo journalctl --since "06:27:00" --until "06:28:30"
+  292  curl -I http://127.0.0.1
+  293  date
+  294  sudo ./break.sh 1 3 4
+  295  curl -I http://127.0.0.1
+  296  systemctl status nginx
+  297  sudo ss -tlnp
+  298  sudo journalctl --since "06:57:00" --until "07:00:00"
+  299  df -h
+  300  free -h
+  301  sudo find /etc /var/www -mmin -30
+  302  sudo du -xhd1 / | sort -h
+  303  sudo du -xhd1 /var | sort -h
+  304  sudo du -xhd1 /var/tmp | sort -h
+  305  sudo ls -lhA /var/tmp
+  306  sudo lsof /var/tmp/.cache-data.bin
+  307  sudo stat /var/tmp/.cache-data.bin
+  308  grep -n "cache-data" ~/break.sh
+  309  sudo rm /var/tmp/.cache-data.bin 
+  310  df -h
+  311  date
+  312  curl -I http://127.0.0.1
+  313  date
+  314  sudo ./break.sh 1 3 4 5
+  315  curl -I http://127.0.0.1
+  316  sudo tail -5 /var/log/nginx/error.log
+  317  ls /var/log/nginx/
+  318  ls -al /var/log/nginx/
+  319  ls -al /var/www/html/
+  320  sudo chmod 644 /var/www/html/index.nginx-debian.html 
+  321  curl -I http://127.0.0.1
+  322  date
+  323  sudo cat /root/.last-fault
+  324  ls -al /var/www/html/
+  325  history > ~/evidence/day07/history.txt
+  326  sudo poweroff
+  327  ip -br addr
+  328  ls -l /etc/netplan/
+  329  sudo cat /etc/netplan/*.yaml
+  330  networkctl status enp0s8
+  331  cat /run/systemd/network/zzzz-dracut-default.network
+  332  sudo tee /etc/netplan/60-hostonly.yaml <<'EOF'
+network:
+  version: 2
+  ethernets:
+    enp0s8:
+      dhcp4: false
+      addresses: [192.168.56.11/24]
+EOF
+
+  333  sudo chmod 600 /etc/netplan/60-hostonly.yaml
+  334  sudo cat /etc/netplan/60-hostonly.yaml 
+  335  sudo netplan try
+  336  ip -br addr
+  337  networkctl status enp0s8 | grep "Network File"
+  338  ping -c 3 192.168.56.12
+  339  echo "192.168.56.12 ops-01" | sudo tee -a /etc/hosts
+  340  ping -c 3 ops-01
+  341  ssh ops-01
+  342  ssh-keygen -t ed25519
+  343  cat ~/.ssh/id_ed25519.pub
+  344  ssh ops-01
+  345  d=~/evidence/day10/app-01
+  346  mkdir -p $d
+  347  sudo cat /etc/netplan/60-hostonly.yaml > $d/60-hostonly.yaml
+  348  cp /etc/hosts $d/hosts
+  349  ip -br addr > $d/ip.txt
+  350  history > $d/history.txt

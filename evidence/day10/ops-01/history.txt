@@ -1,0 +1,43 @@
+    1  exit
+    2  hostname
+    3  sudo ss -tlnp | grep :22
+    4  type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p 2223 mintaka@127.0.0.1 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+    5  sudo apt update && sudo apt upgrade -y
+    6  mkdir -p ~/evidence/day09
+    7  { hostnamectl; nproc; free -h; df -hT /; ip -br addr; } | tee ~/evidence/day09/server-info.txt
+    8  history > ~/evidence/day09/history.txt
+    9  sudo tee /etc/ssh/sshd_config.d/10-no-password.conf <<'EOF'
+   10  PasswordAuthentication no
+   11  KbdInteractiveAuthentication no
+   12  EOF
+   13  sudo sshd -t
+   14  sudo sshd -T | grep -Ei 'passwordauthentication|kbdinteractiveauthentication'
+   15  sudo systemctl reload ssh
+   16  sudo poweroff
+   17  ip -br addr
+   18  sudo cat /etc/netplan/*.yaml
+   19  networkctl status enp0s8
+   20  cat /run/systemd/network/zzzz-dracut-default.network 
+   21  sudo tee /etc/netplan/60-hostonly.yaml <<'EOF'
+network:
+  version: 2
+  ethernets:
+    enp0s8:
+      dhcp4: false
+      addresses: [192.168.56.12/24]
+EOF
+
+   22  sudo chmod 600 /etc/netplan/60-hostonly.yaml
+   23  sudo netplan try
+   24  ip -br addr
+   25  ping -c 3 192.168.56.11
+   26  echo "192.168.56.11 app-01" | sudo tee -a /etc/hosts
+   27  ping -c 3 app-01
+   28  echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINsgbRFwx3XoQ12oavnUwCUX+YfcIDKehe9W/Y5DR2KR mintaka@app-01" >> ~/.ssh/authorized_keys 
+   29  cat ~/.ssh/authorized_keys 
+   30  d=~/evidence/day10/ops-01
+   31  mkdir -p $d
+   32  sudo cat /etc/netplan/60-hostonly.yaml > $d/60-hostonly.yaml
+   33  cp /etc/hosts $d/hosts
+   34  ip -br addr > $d/ip.txt
+   35  history > $d/history.txt

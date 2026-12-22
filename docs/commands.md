@@ -81,7 +81,7 @@
 - 해당 파일/폴더의 user, group, others에 전부 실행(x) 권한을 더해주기
 
 ### 파일 문법 검사
-`basn -n ~/break.sh`
+`bash -n ~/break.sh`
 - 실행하지 않고 문법 오류만 검사
 
 ## 파일 종류 판별
@@ -146,7 +146,7 @@
 
 ### 네트워크 장치에 대한 IP 주소 및 네트워크 경로 확인
 - Linux: 
-  - `ip -br addr` : IP 주소 확인 
+  - `ip -br addr` : 네트워크 카드들의 IP 주소 확인 
   - `ip route` : 네트워크 경로 확인
 - PowerShell: 
   - `ipconfig`, `Get-NetIPAddress` : IP 주소 확인 
@@ -241,6 +241,9 @@ done | tee ~/evidence/day01/system.txt
 ### 설정 문법 검사 (Linux)
 - `sudo sshd -t` : ssh 설정 검사
 - `sudo nginx -t` : nginx 설정 검사
+
+### 설정 확인
+- `sudo sshd -T` : 실제 적용될 설정값 확인
 
 
 
@@ -401,20 +404,20 @@ sudo passwd 사용자명
   - -t ed25519 : 키 종류. 짧고 안전
   - -C "..." : 주석 (어느 키인지 알아보기용)
 
-### 공개키를 서버에 등록 (+ 해 계정만 쓸 수 있게 권한 설정)
+### 공개키를 서버에 등록 (+ 해당 계정만 쓸 수 있게 권한 설정)
 - PowerShell:
   ```powershell
   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh -p 2222 mintaka@127.0.0.1 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
   ```
-  - 따옴표 안은 서버(Linux)에서 실행되므로 `&&`가 PowerShell 5.1에서도 문제없음
+  - type 파일링크 : 파일의 내용을 화면에 출력 (Get-Content의 별칭)
+  - $env:USERPROFILE : 환경변수에서 특정 변수를 가져올건데 그게 사용자의 홈 디렉터리
+  - ssh로 접속하는데 2222 포트를 쓰고 mintaka@127.0.0.1 사용. 그리고 따옴표 안의 내용 수행하기
+  - 따옴표 안은 서버(Linux)에서 실행되므로 - 접속 후 실행할 명령어 - `&&`가 PowerShell 5.1에서도 문제없음
 - Linux: `ssh-copy-id -p 2222 mintaka@127.0.0.1` (위 과정을 한 번에 해 줌)
 
 ### ssh 설정 바꾼 뒤 (Linux)
 `sudo sshd -t && sudo systemctl reload ssh`
 - 문법 검사 이상없으면 설정 변경 적용 위해 시스템 리로드
-
-
-
 
 ---
 
@@ -440,8 +443,14 @@ sudo passwd 사용자명
 - --log 0 : 가장 최근 로그 파일
 - Select-Object -Last 40 : 마지막 40줄만 (`tail -n 40`과 같음)
 
+### 스냅샷 생성 (복구 기준점 저장)
+`& $VBox snapshot ops-01 take ops-01-clean`
+- snapshot VM이름 take 스냅샷이름 : 현재 VM 상태의 스냅샷 생성
 
-
+### Host-only 네트워크 카드 조회
+`& $VBox list hostonlyifs` 
+- `ifs` = interfaces
+- 내 pc(Windows)에 있는 HOST-ONLY 네트워크 카드 목록을 보는 명령어
 
 
 ---
@@ -494,3 +503,65 @@ sudo passwd 사용자명
 
 
 ----
+
+
+
+host-only 네트워크 카드 목록을 보는 명령어
+  - 내 PC에 있는 가상 공유기 (VirtualBox가 만들고 관리 - 내 노트북의 Windows에 붙어있음)
+
+
+network.md
+- 네트워크 카드는 컴퓨터가 네트워크에 연결할때 쓰는 부품이래. 그러니까 단톡방에 들어가면 내 id로 거기서 말하는것처럼. 그래서 ip도 컴퓨터가 아니라 이 네트워크 카드에 붙는다고. 
+
+
+
+
+네트워크 카드
+DHCP : 네트워크에 들어온 컴퓨터에게 IP를 자동으로 나눠주는 기능.
+  - 하지만 vm을 껐다가 켜면 다른 ip를 할당받을 수도 있기 때문에, 그럴 경우 백업 같은 자동 작업이 실패하기 때문에 고정 IP를 사용해야함 -> DHCP를 disabled 하고 직접 IP를 VM에 입력
+  - 그런데 DHCP를 켜고 어떤 카드는 항상 어떤 IP를 주라고 예약할 수도 있다고.
+  - DHCP가 나눠주는 범위는 .101~.254이기 때문에 고정 IP는 그 바깥 범위에서 설정하기
+Network Mask : IP에서 어디까지가 같은 네트워크인지 식별하는데 사용
+  - 255.255.255.0 = 앞 세 칸이 네트워크
+  - 네트워크가 같으면 바로 통신, 다르면 라우터가 필요
+
+`& $VBox modifyvm app-01 --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter"`
+- modifyvm vm이름 : 해당 vm의 설정 변경시키기
+- --nic2 hostonly : (Network Interface Card) 2번자리에 Host-only 네트워크 카드 달기 -> 1번 자리에 이미 NAT 카드가 있기 때문
+- --hostonlyadapter2 "VirtualBox~" : 2번자리가 host-only일 때, "VirtualBox~" 네트워크 카드와 연결하기. 
+
+`Select-String "^NIC [12]:"`
+- Select-String : PowerShell의 grep
+- "" 안은 정규식
+- ^ : 줄의 맨 앞
+- [12] : 1 또는 2
+
+
+
+네트워크 카드 설정 파일 (/run/systemd/network/zzzz-dracut-default.network)
+[Match]
+Kind=!*
+Type=!loopback
+
+[Network]
+DHCP=yes
+
+[DHCPv4]
+ClientIdentifier=mac
+RequestOptions=17
+
+[DHCPv6]
+RequestOptions=59 60
+
+- match : 이 카드에 대해 적용한다.
+  - Type=!loopback : lo를 제외
+  - Kind=!* : 리눅스가 안에서 만든 가상카드도 제외 -> Kind는 가상 카드에만 존재하는 값이므로 Kind에 아무것도 적혀있지 않으면 가상카드를 의미.
+- network : 해당 카드들에 적용할 것들
+
+
+네트워크 카드에 대한 설정은, /etc/netplan/ 하위에 있음.
+그리고 켜질때마다 해당 설정들을 보고 netplan이 복사본을 /run/systemd/network/ 밑에 만들어줌. 그러면 네트워크 카드들은 이 복사본의 설정을 따름.
+그렇지만 이 /run 밑은 끄면 지워지는 폴더기 때문에 /netplan/ 하위에 설정을 만들어 두어야 함.
+
+`sudo netplan try` 
+- 네트워크 설정을 임시로 적용. 120초 안에 Enter를 누르면 확정, 안 누르면 원래대로 되돌아감
