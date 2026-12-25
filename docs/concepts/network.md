@@ -62,6 +62,48 @@
 - 실험용 주소 : `.invalid`(절대 없는 도메인), `192.0.2.x`(문서·실험용 예약 IP)
 - 진짜 네트워크 카드(enp0s3) 끄면 SSH 끊김 → 실험은 `ip link add dummy0 type dummy`로 만든 가짜 카드로
 
+## 네트워크 카드
+- 네트워크 카드는 컴퓨터가 네트워크에 연결할때 쓰는 부품
+- 그러니까 단톡방에 들어가면 내 id로 거기서 말하는것처럼. 이 때 네트워크는 단톡방, 내 계정은 네트워크 카드로 보면 된다. 그래서 ip도 컴퓨터가 아니라 이 네트워크 카드에 붙음!
+
+네트워크 카드 설정 파일 (/run/systemd/network/zzzz-dracut-default.network)
+```
+[Match]
+Kind=!*
+Type=!loopback
+
+[Network]
+DHCP=yes
+
+[DHCPv4]
+ClientIdentifier=mac
+RequestOptions=17
+
+[DHCPv6]
+RequestOptions=59 60
+```
+- match : 이 카드에 대해 적용한다.
+  - Type=!loopback : lo를 제외
+  - Kind=!* : 리눅스가 안에서 만든 가상카드도 제외 -> Kind는 가상 카드에만 존재하는 값이므로 Kind에 아무것도 적혀있지 않으면 가상카드를 의미.
+- network : 해당 카드들에 적용할 것들
+
+네트워크 카드에 대한 설정은, /etc/netplan/ 하위에 있음.
+그리고 켜질때마다 해당 설정들을 보고 netplan이 복사본을 /run/systemd/network/ 밑에 만들어줌. 그러면 네트워크 카드들은 이 복사본의 설정을 따름.
+그렇지만 이 /run 밑은 끄면 지워지는 폴더기 때문에 /netplan/ 하위에 설정을 만들어 두어야 함.
+
+## DHCP
+- 네트워크에 들어온 컴퓨터에게 IP를 자동으로 나눠주는 기능.
+  - 하지만 vm을 껐다가 켜면 다른 ip를 할당받을 수도 있기 때문에, 그럴 경우 백업 같은 자동 작업이 실패하기 때문에 고정 IP를 사용해야함 -> DHCP를 disabled 하고 직접 IP를 VM에 입력
+  - 그런데 DHCP를 켜고 어떤 카드는 항상 어떤 IP를 주라고 예약할 수도 있다고.
+  - DHCP가 나눠주는 범위는 .101~.254이기 때문에 고정 IP는 그 바깥 범위에서 설정하기
+
+## Network Mask
+- IP에서 어디까지가 같은 네트워크인지 식별하는데 사용
+  - 255.255.255.0 = 앞 세 칸이 네트워크
+  - 네트워크가 같으면 바로 통신, 다르면 라우터가 필요
+
+
+
 ---
 - VirtualBox NAT, 포트포워딩, Host-only → virtualization.md
 - 304 상태코드, access.log 형식 → logs.md "nginx의 로그"

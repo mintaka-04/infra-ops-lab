@@ -120,13 +120,16 @@
   - 기본이 대소문자 무시
   - 폴더 전체: `Get-ChildItem 폴더 -Recurse -File | Select-String 검색할문자열`
   - `-Context 0,3` : 찾은 줄 뒤로 3줄 더 (`grep -A3`과 같음)
+  - `Select-String "^NIC [12]:"`
+    - "" 안은 정규식
+    - ^ : 줄의 맨 앞
+    - [12] : 1 또는 2
+
 
 ### 칸 나눠서 원하는 칸만 뽑기 (Linux)
 `awk -F: '조건 {print $1, $3}'`
 - -F: : `:` 기준으로 칸 나누기
 - $1, $3 : 1번째, 3번째 칸
-
-
 
 
 ---
@@ -183,6 +186,9 @@ done | tee ~/evidence/day01/system.txt
 - -T : 파일시스템 종류도 같이 표시
 - -h : GB, MB 처럼 읽기 편하게 표시
 
+## 네트워크 설정 임시 적용
+`sudo netplan try` 
+- 네트워크 설정을 임시로 적용. 120초 안에 Enter를 누르면 확정, 안 누르면 원래대로 되돌아감
 
 
 
@@ -452,6 +458,12 @@ sudo passwd 사용자명
 - `ifs` = interfaces
 - 내 pc(Windows)에 있는 HOST-ONLY 네트워크 카드 목록을 보는 명령어
 
+## VM 설정 변경
+`& $VBox modifyvm app-01 --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter"`
+- modifyvm vm이름 : 해당 vm의 설정 변경시키기
+- --nic2 hostonly : (Network Interface Card) 2번자리에 Host-only 네트워크 카드 달기 -> 1번 자리에 이미 NAT 카드가 있기 때문
+- --hostonlyadapter2 "VirtualBox~" : 2번자리가 host-only일 때, "VirtualBox~" 네트워크 카드와 연결하기. 
+
 
 ---
 
@@ -505,63 +517,58 @@ sudo passwd 사용자명
 ----
 
 
+day11
 
-host-only 네트워크 카드 목록을 보는 명령어
-  - 내 PC에 있는 가상 공유기 (VirtualBox가 만들고 관리 - 내 노트북의 Windows에 붙어있음)
-
-
-network.md
-- 네트워크 카드는 컴퓨터가 네트워크에 연결할때 쓰는 부품이래. 그러니까 단톡방에 들어가면 내 id로 거기서 말하는것처럼. 그래서 ip도 컴퓨터가 아니라 이 네트워크 카드에 붙는다고. 
-
-
-
-
-네트워크 카드
-DHCP : 네트워크에 들어온 컴퓨터에게 IP를 자동으로 나눠주는 기능.
-  - 하지만 vm을 껐다가 켜면 다른 ip를 할당받을 수도 있기 때문에, 그럴 경우 백업 같은 자동 작업이 실패하기 때문에 고정 IP를 사용해야함 -> DHCP를 disabled 하고 직접 IP를 VM에 입력
-  - 그런데 DHCP를 켜고 어떤 카드는 항상 어떤 IP를 주라고 예약할 수도 있다고.
-  - DHCP가 나눠주는 범위는 .101~.254이기 때문에 고정 IP는 그 바깥 범위에서 설정하기
-Network Mask : IP에서 어디까지가 같은 네트워크인지 식별하는데 사용
-  - 255.255.255.0 = 앞 세 칸이 네트워크
-  - 네트워크가 같으면 바로 통신, 다르면 라우터가 필요
-
-`& $VBox modifyvm app-01 --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter"`
-- modifyvm vm이름 : 해당 vm의 설정 변경시키기
-- --nic2 hostonly : (Network Interface Card) 2번자리에 Host-only 네트워크 카드 달기 -> 1번 자리에 이미 NAT 카드가 있기 때문
-- --hostonlyadapter2 "VirtualBox~" : 2번자리가 host-only일 때, "VirtualBox~" 네트워크 카드와 연결하기. 
-
-`Select-String "^NIC [12]:"`
-- Select-String : PowerShell의 grep
-- "" 안은 정규식
-- ^ : 줄의 맨 앞
-- [12] : 1 또는 2
+`& $VBox showvminfo ops-01 --machinereadable | Select-String 'CfgFile|storagecontroller|\.vdi|"none"'`
+- --machinereadable : 프로그램이 읽기 좋은 형식. name="ops-01" 형식.
+- 정규식
+  - | 또는
+  - \. : .만 쓰면 아무 글자 하나라는 의미가 되기 때문에 앞에 \를 써서 진짜 점으로 인식시킴
 
 
 
-네트워크 카드 설정 파일 (/run/systemd/network/zzzz-dracut-default.network)
-[Match]
-Kind=!*
-Type=!loopback
 
-[Network]
-DHCP=yes
+가상디스크파일
+- .vdi
+- VM의 하드디스크 역할을 하는 파일
+- VM 내에서는 진짜 디스크처럼 보이지만 Windows에서는 그저 파일 하나.
 
-[DHCPv4]
-ClientIdentifier=mac
-RequestOptions=17
+"SATA-0-0"="D:\\VirtualBox\\VMs\\ops-01\\Snapshots/{8de67bca-4df0-41d9-95ca-fe522f4d1cda}.vdi"
+- SATA : 컨트롤러 이름
+- 0 : 포트 번호
+- 0 : 장치 번호 - 해당 포트에 연결된 드라이브의 번호. 
 
-[DHCPv6]
-RequestOptions=59 60
+`& $VBox storagectl ops-01 --name "SATA" --portcount 2`
+- storagectl 이름 : 이름의 컨트롤러 설정을 바꿔라.
 
-- match : 이 카드에 대해 적용한다.
-  - Type=!loopback : lo를 제외
-  - Kind=!* : 리눅스가 안에서 만든 가상카드도 제외 -> Kind는 가상 카드에만 존재하는 값이므로 Kind에 아무것도 적혀있지 않으면 가상카드를 의미.
-- network : 해당 카드들에 적용할 것들
+`& $VBox createmedium disk --filename "D:\VirtualBox\VMs\ops-01\ops-01-backup.vdi" --size 20480` 
+- createmedium disk : 가상 디스크를 새로 생성
 
+`& $VBox storageattach ops-01 --storagectl "SATA" --port 1 --device 0 --type hdd --medium "D:\VirtualBox\VMs\ops-01\ops-01-backup.vdi"`
+- storageattach 이름 : 이름에 저장장치 연결
+- --storagectl : 컨트롤러 지정
+- --medium : 방금 만든 파일
 
-네트워크 카드에 대한 설정은, /etc/netplan/ 하위에 있음.
-그리고 켜질때마다 해당 설정들을 보고 netplan이 복사본을 /run/systemd/network/ 밑에 만들어줌. 그러면 네트워크 카드들은 이 복사본의 설정을 따름.
-그렇지만 이 /run 밑은 끄면 지워지는 폴더기 때문에 /netplan/ 하위에 설정을 만들어 두어야 함.
+`sudo parted /dev/sdb --script mklabel gpt mkpart backup ext4 0% 100%`
+- parted : 디스크 파티션을 나누거나 관리해라
+- --script : 중간에 묻지 않고 실행
+- mklabel gpt : 파티션 목록표를 GPT 방식으로 생성
+- mkpart backup ext4 0% 100% : 이름은 backup. ext4로 사용할 예정이고 시작은 0% ~ 끝은 100%인 파티션을 생성
 
-`sudo netplan try` 
-- 네트워크 설정을 임시로 적용. 120초 안에 Enter를 누르면 확정, 안 누르면 원래대로 되돌아감
+`sudo mkfs.ext4 -L backup /dev/sdb1`
+- mkfs.ext4 : make filesystem
+- -L backup : 해당 파일시스템에 backup 이라는 label 붙임
+
+`sudo blkid /dev/sdb1`
+- blkid : 특정 파티션의 식별정보를 조회
+
+`echo "UUID=실제확인한UUID /srv/backup ext4 defaults,nofail 0 2" | sudo tee -a /etc/fstab`
+- /etc/fstab은 부팅시 os가 해당 위치에 적힌 설정 파일을 읽고 마운트한다.
+- 즉, 직접 sudo mount~ 로 하면 현재는 마운트가 되지만 재부팅시 사라짐.
+
+`sudo findmnt --verify`
+- /etc/fstab에 오타나 잘못된 옵션등 문제가 있는지 미리 검사
+
+`sudo mount -a && df -h /srv/backup`
+
+`df -hT`와 `lsblk -f`로 확인

@@ -13,7 +13,11 @@ Q. VM 네트워크는 왜 NAT가 기본이고, 이 홈랩은 왜 NAT + Host-only
 ## headless 실행 · Day 3
 - 화면없이 실행한다는 뜻.
 
+
+## Host-only 네트워크 · Day 10
+- NAT만 있으면 VM끼리 통신이 어려워서 Host-only 네트워크 카드를 하나 더 추가.
+- Host-only 네트워크 카드는 VirtualBox가 만들고 관리. 내 노트북의 Windows에 붙어있음.
+
 ---
 - Hyper-V·NEM(거북이 모드)과 커널 패닉 → docs/incidents/2026-12-05-kernel-panic.md
 - NEM 모드에서 CPU 부하 실험이 안 된 이유 → cpu-memory.md "실험 안전장치"
-
