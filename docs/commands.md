@@ -191,8 +191,6 @@ done | tee ~/evidence/day01/system.txt
 - 네트워크 설정을 임시로 적용. 120초 안에 Enter를 누르면 확정, 안 누르면 원래대로 되돌아감
 
 
-
-
 ---
 
 ## 4. 패키지 · 업데이트 (Linux)
@@ -247,6 +245,7 @@ done | tee ~/evidence/day01/system.txt
 ### 설정 문법 검사 (Linux)
 - `sudo sshd -t` : ssh 설정 검사
 - `sudo nginx -t` : nginx 설정 검사
+- `sudo findmnt --verify` : 부팅시 디스크 마운트 관련 설정(/etc/fstab)에 오타나 잘못된 옵션등 문제가 있는지 검사
 
 ### 설정 확인
 - `sudo sshd -T` : 실제 적용될 설정값 확인
@@ -448,6 +447,11 @@ sudo passwd 사용자명
 `& $VBox showvminfo app-01 --log 0 | Select-Object -Last 40`
 - --log 0 : 가장 최근 로그 파일
 - Select-Object -Last 40 : 마지막 40줄만 (`tail -n 40`과 같음)
+`& $VBox showvminfo ops-01 --machinereadable | Select-String 'CfgFile|storagecontroller|\.vdi|"none"'`
+- --machinereadable : 프로그램이 읽기 좋은 형식. name="ops-01" 형식.
+- 정규식
+  - | 또는
+  - \. : .만 쓰면 아무 글자 하나라는 의미가 되기 때문에 앞에 \를 써서 진짜 점으로 인식시킴
 
 ### 스냅샷 생성 (복구 기준점 저장)
 `& $VBox snapshot ops-01 take ops-01-clean`
@@ -464,6 +468,19 @@ sudo passwd 사용자명
 - --nic2 hostonly : (Network Interface Card) 2번자리에 Host-only 네트워크 카드 달기 -> 1번 자리에 이미 NAT 카드가 있기 때문
 - --hostonlyadapter2 "VirtualBox~" : 2번자리가 host-only일 때, "VirtualBox~" 네트워크 카드와 연결하기. 
 
+## 컨트롤러 설정 변경
+`& $VBox storagectl ops-01 --name "SATA" --portcount 2`
+- storagectl 이름 : 이름의 컨트롤러 설정을 바꿔라.
+
+## 가상 디스크 생성
+`& $VBox createmedium disk --filename "D:\VirtualBox\VMs\ops-01\ops-01-backup.vdi" --size 20480` 
+- createmedium disk : 가상 디스크를 새로 생성
+
+## 해당 컨트롤러, 포트에 해당 디스크연결
+`& $VBox storageattach ops-01 --storagectl "SATA" --port 1 --device 0 --type hdd --medium "D:\VirtualBox\VMs\ops-01\ops-01-backup.vdi"`
+- storageattach 이름 : 이름에 저장장치 연결
+- --storagectl : 컨트롤러 지정
+- --medium : 연결할 디스크파일 지정
 
 ---
 
@@ -512,63 +529,29 @@ sudo passwd 사용자명
 `sudo lsof /var/tmp/.cache-data.bin`
 - .cache-data.bin 파일을 계속 점유하는 프로세스 확인
 
-
-
-----
-
-
-day11
-
-`& $VBox showvminfo ops-01 --machinereadable | Select-String 'CfgFile|storagecontroller|\.vdi|"none"'`
-- --machinereadable : 프로그램이 읽기 좋은 형식. name="ops-01" 형식.
-- 정규식
-  - | 또는
-  - \. : .만 쓰면 아무 글자 하나라는 의미가 되기 때문에 앞에 \를 써서 진짜 점으로 인식시킴
-
-
-
-
-가상디스크파일
-- .vdi
-- VM의 하드디스크 역할을 하는 파일
-- VM 내에서는 진짜 디스크처럼 보이지만 Windows에서는 그저 파일 하나.
-
-"SATA-0-0"="D:\\VirtualBox\\VMs\\ops-01\\Snapshots/{8de67bca-4df0-41d9-95ca-fe522f4d1cda}.vdi"
-- SATA : 컨트롤러 이름
-- 0 : 포트 번호
-- 0 : 장치 번호 - 해당 포트에 연결된 드라이브의 번호. 
-
-`& $VBox storagectl ops-01 --name "SATA" --portcount 2`
-- storagectl 이름 : 이름의 컨트롤러 설정을 바꿔라.
-
-`& $VBox createmedium disk --filename "D:\VirtualBox\VMs\ops-01\ops-01-backup.vdi" --size 20480` 
-- createmedium disk : 가상 디스크를 새로 생성
-
-`& $VBox storageattach ops-01 --storagectl "SATA" --port 1 --device 0 --type hdd --medium "D:\VirtualBox\VMs\ops-01\ops-01-backup.vdi"`
-- storageattach 이름 : 이름에 저장장치 연결
-- --storagectl : 컨트롤러 지정
-- --medium : 방금 만든 파일
-
+## 디스크 파티션 관리
 `sudo parted /dev/sdb --script mklabel gpt mkpart backup ext4 0% 100%`
 - parted : 디스크 파티션을 나누거나 관리해라
 - --script : 중간에 묻지 않고 실행
 - mklabel gpt : 파티션 목록표를 GPT 방식으로 생성
 - mkpart backup ext4 0% 100% : 이름은 backup. ext4로 사용할 예정이고 시작은 0% ~ 끝은 100%인 파티션을 생성
 
+## 파일시스템 생성
 `sudo mkfs.ext4 -L backup /dev/sdb1`
 - mkfs.ext4 : make filesystem
 - -L backup : 해당 파일시스템에 backup 이라는 label 붙임
+- /dev/sdb1 : 파일시스템을 만들 위치. 즉, 포맷할 위치.
 
+## 파티션 정보 조회
 `sudo blkid /dev/sdb1`
 - blkid : 특정 파티션의 식별정보를 조회
 
-`echo "UUID=실제확인한UUID /srv/backup ext4 defaults,nofail 0 2" | sudo tee -a /etc/fstab`
-- /etc/fstab은 부팅시 os가 해당 위치에 적힌 설정 파일을 읽고 마운트한다.
-- 즉, 직접 sudo mount~ 로 하면 현재는 마운트가 되지만 재부팅시 사라짐.
+## 마운트
+`sudo mount -a`
+- 마운트가 적용되긴하지만, 현재만 적용됨. 재부팅시에는 다시 원상복구.
+- -a : all. /etc/fstab에 적힌 모든 설정을 마운트.
 
-`sudo findmnt --verify`
-- /etc/fstab에 오타나 잘못된 옵션등 문제가 있는지 미리 검사
+----
 
-`sudo mount -a && df -h /srv/backup`
 
-`df -hT`와 `lsblk -f`로 확인
+
